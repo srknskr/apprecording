@@ -1,0 +1,13 @@
+# Editor
+.idea
+.vscode
+
+# MacOS
+*.DS_Store
+
+# Gradle
+.gradle
+
+
+# Local properties
+local.properties

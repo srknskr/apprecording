@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">App Recording</string>
+    <string name="menu_home">Home</string>
+    <string name="accessibility_service_description">Accessibility Service</string>
+
+    <string name="btn_open_accessibility">Open Accessibility Settings</string>
+    <string name="btn_show_recordings">Show Saved JSON Data</string>
+    <string name="btn_clear_json">Clear JSON Data</string>
+
+    <string name="textview_display_json">JSON Data will be displayed here</string>
+    
+    <string name="error_show_json_no_data">There is no data recorded yet.</string>
+    <string name="error_show_json_fail_read">Could not read JSON file.</string>
+</resources>
