@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">App Recording</string>
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="nav_header_title">Android Studio</string>
+    <string name="nav_header_subtitle">android.studio@android.com</string>
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="menu_home">Home</string>
+    <string name="menu_gallery">Gallery</string>
+    <string name="menu_slideshow">Slideshow</string>
+    <string name="accessibility_service_description">Accessibility Service</string>
+
+    <string name="text_field">Write a text here</string>
+
+    <string name="btn_change_color">Change Color</string>
+    <string name="btn_replay">Replay Recorded Interactions</string>
+    <string name="btn_show_recordings">Show Saved JSON Data</string>
+    <string name="btn_open_accessibility">Open Accessibility Settings</string>
+    <string name="btn_clear_json">Clear JSON Data</string>
+
+    <string name="textview_display_json">JSON Data will be displayed here</string>
+    
+    <string name="error_show_json_no_data">There is no data recorded yet.</string>
+    <string name="error_show_json_fail_read">Could not read JSON file.</string>
+</resources>
