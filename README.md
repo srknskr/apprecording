@@ -22,6 +22,23 @@ the master's thesis:
 > Master's Thesis in Computer Science, University of Passau, Software
 > Engineering II, February 2026
 
+## Application
+
+<p align="center">
+  <img src="docs/images/app-recording-ui.png"
+       alt="AppRecording showing the recording controls and a captured JSON trace"
+       width="310">
+  &nbsp;&nbsp;
+  <img src="docs/images/accessibility-service-settings.png"
+       alt="Android Accessibility settings with App Recording enabled"
+       width="310">
+</p>
+
+<p align="center">
+  <em>AppRecording interface and Accessibility Service activation
+  (thesis Figure 3.2).</em>
+</p>
+
 ## Why this project exists
 
 Android GUIs are event-driven and strongly state-dependent. Random test
@@ -162,24 +179,100 @@ trace you want to keep before relaunching the activity.
 
 ## Research context
 
-The complete thesis pipeline converted AppRecording's JSON events into
-executable actions in MATE and evaluated two ways of integrating user traces
-into genetic algorithms:
+AppRecording is the data-capture component of a larger thesis pipeline. It
+records an ordered action sequence and the UI state surrounding each action.
+The MATE extension then converts the JSON events into executable
+`PrimitiveAction` objects for replay and genetic-algorithm integration.
+
+The thesis studied five research questions. **RQ1 is the direct
+record-and-replay validation of the traces produced by this application.**
+RQ2-RQ5 evaluate how those validated traces guide MIO and MOSA through
+population seeding and replay mutation.
+
+### RQ1 - Record-and-Replay Similarity
+
+> **Research question:** Does replaying a recorded user interaction trace
+> result in a UI state similar to the originally recorded state?
+
+This repository implements the recording side of RQ1. Replay and measurement
+were executed in MATE with `JSON_REPLAY` and
+`JSON_REPLAY_CHROMOSOME_FACTORY`.
+
+#### Methodology
+
+1. A user completes a scenario while AppRecording captures the interaction
+   sequence and UI hierarchy.
+2. The JSON trace is converted into executable actions in MATE.
+3. Every scenario is replayed independently **10 times**.
+4. The final recorded UI hierarchy is compared with the final hierarchy from
+   each replay.
+5. Each UI node contributes a signature derived from its `class`,
+   `resource-id`, `text`, and `content-desc` attributes.
+6. The two UI trees become frequency vectors over those node signatures and
+   are compared with cosine similarity:
+
+```text
+cos(v_recorded, v_replayed) =
+    (v_recorded . v_replayed) /
+    (||v_recorded|| * ||v_replayed||)
+```
+
+For every scenario, the median similarity across its 10 replays is calculated.
+The application-level analysis then reports the median and IQR of those
+scenario medians. The minimum scenario median and the global minimum across
+all replay runs are retained to expose rare failures that a median could hide.
+
+#### Experimental scale
+
+- **7** open-source Android applications
+- **53** recorded scenarios
+- **530** replay executions
+- **10** independent replays per scenario
+
+#### Results
+
+| Application | Scenarios | Median of scenario medians | IQR | Min. scenario median | Global minimum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Shopping List | 9 | 1.000 | 0.000 | 1.000 | 0.280 |
+| TSCH_BYL | 8 | 1.000 | 0.000 | 0.999 | 0.332 |
+| Activity Diary | 8 | 1.000 | 0.009 | 0.986 | 0.979 |
+| Aksharam | 5 | 1.000 | 0.005 | 0.994 | 0.261 |
+| Thorium | 7 | 0.999 | 0.012 | 0.912 | 0.311 |
+| PIN Mnemonic | 5 | 1.000 | 0.000 | 1.000 | 1.000 |
+| Rental Calc | 11 | 1.000 | 0.000 | 0.987 | 0.230 |
+
+![Distribution of scenario-level median cosine similarities across seven Android applications](docs/images/rq1-replay-similarity.png)
+
+<p align="center">
+  <em>Distribution of scenario-level median cosine similarity across all 53
+  scenarios (thesis Figure 6.1).</em>
+</p>
+
+The typical replay result is very strong: application-level medians are
+`0.999-1.000`, and most distributions are tightly concentrated near `1.0`.
+This supports the feasibility of using AppRecording traces as replayable test
+material.
+
+The minima tell an equally important story. Dynamic content, asynchronous
+loading, timing differences, and unexpected UI overlays can occasionally cause
+a replay to diverge even when its scenario median is excellent. PIN Mnemonic
+remained perfectly stable in all runs, while Rental Calc, Shopping List,
+Aksharam, and Thorium contained rare low-similarity executions. The RQ1
+conclusion is therefore not that replay is deterministic, but that it is
+typically reliable and should be paired with robustness checks.
+
+### Beyond RQ1 - Guiding Genetic Algorithms
+
+After validating replay feasibility, the thesis evaluated two ways of
+integrating user traces into genetic algorithms:
 
 1. **Trace-based seeding:** initialize a configurable share of generated test
    cases with recorded scenarios.
 2. **Replay mutation:** inject trace segments during search when the current
    UI hierarchy is sufficiently similar to a recorded state.
 
-The evaluation used 53 scenarios across 7 open-source Android applications,
-with 10 replay runs per scenario and branch coverage as the primary search
-metric.
+#### Selected GA findings
 
-### Selected thesis results
-
-- Scenario-level replay medians were highly concentrated near perfect cosine
-  similarity, although dynamic content and timing produced occasional severe
-  outliers.
 - The globally selected MIO configuration used a seed fraction of `0.8`, a UI
   similarity threshold of `0.2`, and a replay probability of `0.4`.
 - That trace-guided configuration achieved higher median final branch coverage
@@ -188,9 +281,11 @@ metric.
   and Activity Diary; effects and run-to-run stability remained
   application-dependent.
 
-The central finding is deliberately nuanced: user traces are useful genetic
-material for automated Android testing, but they complement rather than
-replace evolutionary exploration.
+The broader thesis finding is deliberately nuanced: user traces are useful
+genetic material for automated Android testing, but they complement rather
+than replace evolutionary exploration. The MATE-side algorithms, experiment
+automation, and complete coverage study belong in a separate companion
+repository; this repository remains focused on trustworthy trace capture.
 
 ## Limitations
 
@@ -219,7 +314,9 @@ not enable the service during unrelated personal activity.
 
 ## Branch history
 
-The repository preserves the original GitLab development lines:
+The public repository mirrors the final source snapshots as separate,
+sanitized GitHub branches. Historical IDE caches and machine-local files are
+intentionally excluded.
 
 | Branch | Purpose |
 | --- | --- |
